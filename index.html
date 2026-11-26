@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NCERT Eye-Comfort &amp; Watermark Cleaner</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            studioBg: '#0F1217',
+            studioPanel: '#161B22',
+            studioCard: '#1C222B',
+            studioHover: '#242C38',
+            studioBorder: '#2B3442',
+            inkPrimary: '#E6EAF0',
+            inkMuted: '#929EAD',
+            accentAmber: '#E5A95C',
+            accentTeal: '#54B8A6'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- PDF.js 3.11.174 & jsPDF 2.5.1 via reliable CDNJS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    /* Custom subtle range sliders & scrollbars for dark-slate studio aesthetic */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: #2B3442;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #E5A95C;
+      border: 2px solid #0F1217;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #F0BC77;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #E5A95C;
+      border: 2px solid #0F1217;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      border: 1px solid #2B3442;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 2px;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: 6px;
+    }
+
+    /* Clean thin scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0F1217;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2B3442;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3B4759;
+    }
+  </style>
+</head>
+<body class="bg-studioBg text-inkPrimary font-sans antialiased h-screen overflow-hidden flex flex-col selection:bg-accentAmber/30 selection:text-inkPrimary">
+
+  <!-- ==================== TOP TOOLBAR ==================== -->
+  <header id="topToolbar" class="h-14 shrink-0 bg-studioPanel border-b border-studioBorder px-3 sm:px-4 flex items-center justify-between gap-2 z-30">
+    <!-- Left: Sidebar Toggle & App Branding -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="sidebarToggleBtn" type="button" title="Toggle Controls Sidebar"
+        class="p-2 rounded-xl bg-studioCard hover:bg-studioHover border border-studioBorder text-inkMuted hover:text-inkPrimary transition shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-accentAmber/15 border border-accentAmber/30 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-accentAmber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div class="min-w-0 hidden sm:block">
+          <h1 class="text-sm font-semibold tracking-tight text-inkPrimary truncate">NCERT Eye-Comfort Cleaner</h1>
+          <p id="headerFileMeta" class="text-[11px] text-inkMuted truncate">100% private in-browser PDF studio</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Page Navigation & Zoom Controls -->
+    <div id="viewerControls" class="flex items-center gap-1.5 sm:gap-2 opacity-40 pointer-events-none transition-opacity">
+      <!-- Page Nav -->
+      <div class="flex items-center bg-studioCard border border-studioBorder rounded-xl p-0.5">
+        <button id="prevPageBtn" type="button" title="Previous Page (Left Arrow)"
+          class="p-1.5 rounded-lg text-inkMuted hover:text-inkPrimary hover:bg-studioHover disabled:opacity-35 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-1 px-1.5 text-xs text-inkMuted">
+          <span class="hidden md:inline">Page</span>
+          <input id="pageNumInput" type="number" min="1" value="1"
+            class="w-11 bg-studioBg border border-studioBorder rounded-md px-1.5 py-0.5 text-center text-xs font-mono text-inkPrimary focus:outline-none focus:border-accentAmber" />
+          <span>of <strong id="totalPagesLabel" class="font-mono text-inkPrimary">0</strong></span>
+        </div>
+
+        <button id="nextPageBtn" type="button" title="Next Page (Right Arrow)"
+          class="p-1.5 rounded-lg text-inkMuted hover:text-inkPrimary hover:bg-studioHover disabled:opacity-35 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Zoom Controls -->
+      <div class="hidden md:flex items-center bg-studioCard border border-studioBorder rounded-xl p-0.5">
+        <button id="zoomOutBtn" type="button" title="Zoom Out"
+          class="p-1.5 rounded-lg text-inkMuted hover:text-inkPrimary hover:bg-studioHover transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+          </svg>
+        </button>
+        <span id="zoomPercentLabel" class="w-12 text-center text-xs font-mono text-inkPrimary select-none">100%</span>
+        <button id="zoomInBtn" type="button" title="Zoom In"
+          class="p-1.5 rounded-lg text-inkMuted hover:text-inkPrimary hover:bg-studioHover transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+        <button id="fitWidthBtn" type="button" title="Fit to Viewport Width"
+          class="px-2 py-1 ml-0.5 rounded-lg text-[11px] font-medium text-inkMuted hover:text-inkPrimary hover:bg-studioHover transition border-l border-studioBorder">
+          Fit
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Compare Original & Reader Mode -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="compareBtn" type="button" disabled
+        class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-studioCard hover:bg-studioHover border border-studioBorder text-inkMuted hover:text-inkPrimary disabled:opacity-40 transition flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>
+        <span class="hidden sm:inline">Compare Original</span>
+      </button>
+
+      <button id="readerModeBtn" type="button"
+        class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-studioCard hover:bg-studioHover border border-studioBorder text-inkMuted hover:text-inkPrimary transition flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+        <span class="hidden sm:inline">Reader Mode</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <div class="flex-1 flex min-h-0 relative overflow-hidden">
+
+    <!-- Mobile Backdrop for Sidebar -->
+    <div id="mobileSidebarBackdrop" class="fixed inset-0 bg-black/60 z-20 hidden lg:hidden"></div>
+
+    <!-- ==================== LEFT CONTROLS SIDEBAR ==================== -->
+    <aside id="controlsSidebar"
+      class="w-80 max-w-[88vw] shrink-0 bg-studioPanel border-r border-studioBorder flex flex-col overflow-y-auto z-30 transition-all duration-200 fixed lg:static inset-y-14 left-0">
+      <div class="p-4 space-y-5">
+
+        <!-- 1. UPLOAD PDF -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted">1. Load NCERT PDF</h2>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-accentTeal/15 text-accentTeal font-medium">Offline Ready</span>
+          </div>
+
+          <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" class="hidden" />
+
+          <div id="dropZone"
+            class="border-2 border-dashed border-studioBorder hover:border-accentAmber/70 bg-studioCard/60 hover:bg-studioCard rounded-2xl p-4 text-center cursor-pointer transition group">
+            <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-studioPanel border border-studioBorder flex items-center justify-center group-hover:border-accentAmber/50 transition">
+              <svg class="w-5 h-5 text-accentAmber" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </div>
+            <p class="text-xs font-medium text-inkPrimary">Drop your NCERT PDF here</p>
+            <p class="text-[11px] text-inkMuted mt-0.5">or click to browse multi-page files</p>
+            <button id="openPdfBtn" type="button"
+              class="mt-3 px-3.5 py-1.5 rounded-xl bg-accentAmber hover:bg-amber-400 text-studioBg text-xs font-semibold transition shadow-sm">
+              Open PDF
+            </button>
+          </div>
+
+          <!-- Loaded File Badge -->
+          <div id="loadedFileCard" class="hidden bg-studioCard border border-studioBorder rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p id="loadedFileName" class="text-xs font-medium text-inkPrimary truncate">chapter.pdf</p>
+              <p id="loadedFilePages" class="text-[11px] text-accentTeal font-mono">12 pages loaded</p>
+            </div>
+            <button id="replacePdfBtn" type="button"
+              class="px-2.5 py-1 rounded-lg bg-studioPanel hover:bg-studioHover border border-studioBorder text-[11px] text-inkMuted hover:text-inkPrimary shrink-0 transition">
+              Change
+            </button>
+          </div>
+        </section>
+
+        <hr class="border-studioBorder/70" />
+
+        <!-- 2. EYE-COMFORT THEMES -->
+        <section class="space-y-2.5">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted">2. Eye-Comfort Theme</h2>
+
+          <div id="themePresetGrid" class="grid grid-cols-2 gap-2">
+            <button type="button" data-theme="warmPaper"
+              class="theme-card flex items-center gap-2 p-2.5 rounded-xl border border-accentAmber bg-studioCard ring-1 ring-accentAmber/40 text-left transition">
+              <span class="w-5 h-5 rounded-md border border-black/20 shrink-0 flex items-center justify-center text-[10px] font-bold" style="background:#F4ECD8;color:#2B2520;">A</span>
+              <span class="text-xs font-medium text-inkPrimary truncate">Warm Paper</span>
+            </button>
+
+            <button type="button" data-theme="softCream"
+              class="theme-card flex items-center gap-2 p-2.5 rounded-xl border border-studioBorder bg-studioCard hover:border-inkMuted/50 text-left transition">
+              <span class="w-5 h-5 rounded-md border border-black/20 shrink-0 flex items-center justify-center text-[10px] font-bold" style="background:#FBF8F1;color:#2C2824;">A</span>
+              <span class="text-xs font-medium text-inkPrimary truncate">Soft Cream</span>
+            </button>
+
+            <button type="button" data-theme="sageGreen"
+              class="theme-card flex items-center gap-2 p-2.5 rounded-xl border border-studioBorder bg-studioCard hover:border-inkMuted/50 text-left transition">
+              <span class="w-5 h-5 rounded-md border border-black/20 shrink-0 flex items-center justify-center text-[10px] font-bold" style="background:#E6EFE6;color:#1F2D24;">A</span>
+              <span class="text-xs font-medium text-inkPrimary truncate">Sage Green</span>
+            </button>
+
+            <button type="button" data-theme="softDark"
+              class="theme-card flex items-center gap-2 p-2.5 rounded-xl border border-studioBorder bg-studioCard hover:border-inkMuted/50 text-left transition">
+              <span class="w-5 h-5 rounded-md border border-white/15 shrink-0 flex items-center justify-center text-[10px] font-bold" style="background:#1E2024;color:#D4D7DC;">A</span>
+              <span class="text-xs font-medium text-inkPrimary truncate">Soft Dark</span>
+            </button>
+
+            <button type="button" data-theme="midnightSlate"
+              class="theme-card flex items-center gap-2 p-2.5 rounded-xl border border-studioBorder bg-studioCard hover:border-inkMuted/50 text-left transition">
+              <span class="w-5 h-5 rounded-md border border-white/15 shrink-0 flex items-center justify-center text-[10px] font-bold" style="background:#16191E;color:#C8D0D8;">A</span>
+              <span class="text-xs font-medium text-inkPrimary truncate">Midnight Slate</span>
+            </button>
+
+            <button type="button" data-theme="custom"
+              class="theme-card flex items-center gap-2 p-2.5 rounded-xl border border-studioBorder bg-studioCard hover:border-inkMuted/50 text-left transition">
+              <span class="w-5 h-5 rounded-md border border-studioBorder bg-gradient-to-br from-amber-300 via-teal-400 to-slate-700 shrink-0"></span>
+              <span class="text-xs font-medium text-inkPrimary truncate">Custom</span>
+            </button>
+          </div>
+
+          <!-- Custom Color Pickers -->
+          <div class="grid grid-cols-2 gap-2 bg-studioCard/70 border border-studioBorder rounded-xl p-2.5">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="bgColorPicker" type="color" value="#F4ECD8" class="w-7 h-7 rounded-lg shrink-0" />
+              <div class="min-w-0">
+                <span class="block text-[10px] text-inkMuted">Background</span>
+                <span id="bgColorHex" class="block text-[11px] font-mono text-inkPrimary">#F4ECD8</span>
+              </div>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="txtColorPicker" type="color" value="#2B2520" class="w-7 h-7 rounded-lg shrink-0" />
+              <div class="min-w-0">
+                <span class="block text-[10px] text-inkMuted">Text Ink</span>
+                <span id="txtColorHex" class="block text-[11px] font-mono text-inkPrimary">#2B2520</span>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <hr class="border-studioBorder/70" />
+
+        <!-- 3. WATERMARK & CLARITY CONTROLS -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted">3. Cleanup &amp; Clarity</h2>
+            <button id="resetSlidersBtn" type="button" class="text-[11px] text-accentAmber hover:underline">Reset</button>
+          </div>
+
+          <div class="bg-studioCard/70 border border-studioBorder rounded-2xl p-3.5 space-y-3.5">
+            <!-- Watermark Strength -->
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <label for="wmStrengthSlider" class="font-medium text-inkPrimary">Watermark Strength</label>
+                <span id="wmStrengthVal" class="font-mono text-accentAmber">75%</span>
+              </div>
+              <input id="wmStrengthSlider" type="range" min="0" max="100" value="75" />
+              <div class="flex justify-between text-[10px] text-inkMuted mt-1">
+                <span>Off (0%)</span>
+                <span>Strong (100%)</span>
+              </div>
+            </div>
+
+            <!-- Text Softness / Contrast -->
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <label for="contrastSlider" class="font-medium text-inkPrimary">Text Softness / Contrast</label>
+                <span id="contrastVal" class="font-mono text-accentAmber">85%</span>
+              </div>
+              <input id="contrastSlider" type="range" min="0" max="100" value="85" />
+              <div class="flex justify-between text-[10px] text-inkMuted mt-1">
+                <span>Softer (0%)</span>
+                <span>Crisper (100%)</span>
+              </div>
+            </div>
+
+            <!-- Text Crispness / Unsharp -->
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <label for="crispnessSlider" class="font-medium text-inkPrimary">Text Crispness (Unsharp)</label>
+                <span id="crispnessVal" class="font-mono text-accentAmber">15%</span>
+              </div>
+              <input id="crispnessSlider" type="range" min="0" max="100" value="15" />
+              <div class="flex justify-between text-[10px] text-inkMuted mt-1">
+                <span>Natural (0%)</span>
+                <span>Sharp (100%)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Smart 2-Pass Diagram Protection Box -->
+          <div class="bg-studioCard/70 border border-accentTeal/30 rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-medium text-inkPrimary">Protect Colored Diagrams</p>
+                <p class="text-[11px] text-inkMuted">2-pass smart figure &amp; label guard</p>
+              </div>
+              <label class="inline-flex items-center cursor-pointer shrink-0">
+                <input id="protectDiagramsToggle" type="checkbox" checked class="sr-only peer" />
+                <div class="w-9 h-5 bg-studioPanel border border-studioBorder rounded-full peer peer-checked:bg-accentTeal/85 peer-checked:border-accentTeal relative transition after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-4"></div>
+              </label>
+            </div>
+
+            <!-- Diagram Brightness (Active primarily for Dark Mode) -->
+            <div id="diagramBrightnessWrap" class="pt-2 border-t border-studioBorder/60">
+              <div class="flex justify-between text-xs mb-1.5">
+                <label for="diagramBrightnessSlider" class="font-medium text-inkPrimary">Diagram Brightness</label>
+                <span id="diagramBrightnessVal" class="font-mono text-accentTeal">86%</span>
+              </div>
+              <input id="diagramBrightnessSlider" type="range" min="50" max="100" value="86" />
+              <div class="flex justify-between text-[10px] text-inkMuted mt-1">
+                <span>Dimmed (50%)</span>
+                <span>Full (100%)</span>
+              </div>
+            </div>
+
+            <!-- Show Detected Boxes Debug Overlay -->
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-studioBorder/60">
+              <span class="text-[11px] text-inkMuted">
+                Show Detected Boxes <span id="detectedBoxCount" class="font-mono text-accentTeal">(0)</span>
+              </span>
+              <label class="inline-flex items-center cursor-pointer shrink-0">
+                <input id="showBoxesToggle" type="checkbox" class="sr-only peer" />
+                <div class="w-8 h-4 bg-studioPanel border border-studioBorder rounded-full peer peer-checked:bg-accentAmber/85 peer-checked:border-accentAmber relative transition after:content-[''] after:absolute after:top-[1px] after:left-[1px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4"></div>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <hr class="border-studioBorder/70" />
+
+        <!-- 4. EXPORT CLEAN PDF -->
+        <section class="space-y-3 pb-4">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted">4. Export Clean PDF</h2>
+
+          <div class="bg-studioCard/70 border border-studioBorder rounded-2xl p-3.5 space-y-3">
+            <div>
+              <label for="exportQualitySelect" class="block text-xs font-medium text-inkPrimary mb-1">Output Quality</label>
+              <select id="exportQualitySelect"
+                class="w-full bg-studioPanel border border-studioBorder rounded-xl px-3 py-2 text-xs text-inkPrimary focus:outline-none focus:border-accentAmber">
+                <option value="2.0">Standard (2.0x — Fast &amp; Crisp)</option>
+                <option value="2.8" selected>Ultra Crisp HD (2.8x — Best Clarity)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="pageRangeInput" class="block text-xs font-medium text-inkPrimary mb-1">Page Range (optional)</label>
+              <input id="pageRangeInput" type="text" placeholder="Blank = all pages (e.g. 1-5, 8)"
+                class="w-full bg-studioPanel border border-studioBorder rounded-xl px-3 py-2 text-xs text-inkPrimary placeholder:text-inkMuted/60 focus:outline-none focus:border-accentAmber" />
+            </div>
+
+            <button id="exportPdfBtn" type="button" disabled
+              class="w-full py-2.5 rounded-xl bg-accentTeal hover:bg-teal-400 disabled:bg-studioBorder disabled:text-inkMuted text-studioBg font-semibold text-xs transition flex items-center justify-center gap-2 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Download Clean PDF</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- ==================== CENTER PDF VIEWPORT ==================== -->
+    <main id="viewportArea" class="flex-1 bg-studioBg overflow-auto relative flex flex-col items-center p-4 sm:p-6">
+
+      <!-- Empty State -->
+      <div id="emptyState" class="my-auto max-w-md w-full text-center p-8 rounded-3xl bg-studioPanel/80 border border-studioBorder shadow-xl">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-accentAmber/15 border border-accentAmber/30 flex items-center justify-center">
+          <svg class="w-8 h-8 text-accentAmber" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <h2 class="text-lg font-semibold text-inkPrimary">Ready for Comfortable Reading</h2>
+        <p class="text-xs text-inkMuted mt-2 leading-relaxed">
+          Upload any NCERT chapter PDF to smoothly erase diagonal watermarks, protect colored biology &amp; physics diagrams, and read in warm paper or zero-halo dark themes.
+        </p>
+        <div class="mt-5 flex flex-wrap justify-center gap-2 text-[11px] text-inkMuted">
+          <span class="px-2.5 py-1 rounded-full bg-studioCard border border-studioBorder">Zero-Halo Dark Headings</span>
+          <span class="px-2.5 py-1 rounded-full bg-studioCard border border-studioBorder">2-Pass Diagram Shield</span>
+          <span class="px-2.5 py-1 rounded-full bg-studioCard border border-studioBorder">2.8x HD Export</span>
+        </div>
+        <button id="emptyOpenBtn" type="button"
+          class="mt-6 px-5 py-2.5 rounded-xl bg-accentAmber hover:bg-amber-400 text-studioBg text-xs font-semibold transition shadow-md">
+          Choose NCERT PDF File
+        </button>
+      </div>
+
+      <!-- Canvas Preview Wrapper -->
+      <div id="canvasStage" class="hidden relative my-auto">
+        <!-- Status Pill (Original vs Cleaned) -->
+        <div id="compareBadge"
+          class="hidden fixed top-16 right-6 z-20 px-3 py-1 rounded-full bg-amber-500 text-studioBg text-xs font-semibold shadow-lg">
+          Showing Original PDF
+        </div>
+
+        <!-- Rendering Spinner Overlay -->
+        <div id="pageLoadingOverlay"
+          class="hidden absolute inset-0 bg-studioBg/65 backdrop-blur-[1px] rounded-xl z-10 flex items-center justify-center">
+          <div class="flex items-center gap-2.5 px-4 py-2 rounded-xl bg-studioPanel border border-studioBorder shadow-lg">
+            <svg class="w-4 h-4 text-accentAmber animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+            <span class="text-xs font-medium text-inkPrimary">Rendering high-DPI page...</span>
+          </div>
+        </div>
+
+        <canvas id="previewCanvas"
+          class="block rounded-xl shadow-2xl ring-1 ring-white/10 bg-white transition-all duration-150"></canvas>
+      </div>
+
+      <!-- Floating Reader Mode Exit Button -->
+      <button id="exitReaderBtn" type="button"
+        class="hidden fixed bottom-5 right-5 z-40 px-4 py-2 rounded-xl bg-studioPanel/95 hover:bg-studioHover border border-accentAmber/50 text-xs font-medium text-inkPrimary shadow-2xl flex items-center gap-2 transition">
+        <svg class="w-4 h-4 text-accentAmber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+        <span>Exit Reader Mode</span>
+      </button>
+    </main>
+  </div>
+
+  <!-- ==================== EXPORT PROGRESS MODAL ==================== -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-studioPanel border border-studioBorder rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-inkPrimary">Exporting Clean PDF</h3>
+        <span id="exportPercentText" class="text-xs font-mono text-accentTeal">0%</span>
+      </div>
+
+      <p id="exportStatusText" class="text-xs text-inkMuted">Preparing pages...</p>
+
+      <div class="w-full h-2.5 bg-studioBg rounded-full overflow-hidden border border-studioBorder">
+        <div id="exportProgressBar" class="h-full bg-accentTeal transition-all duration-150" style="width: 0%"></div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button id="cancelExportBtn" type="button"
+          class="px-3.5 py-1.5 rounded-xl bg-studioCard hover:bg-red-500/20 border border-studioBorder hover:border-red-400/50 text-xs font-medium text-inkPrimary hover:text-red-300 transition">
+          Cancel Export
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Configure PDF.js worker from reliable CDNJS
+      if (typeof pdfjsLib !== 'undefined') {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      // =========================================================================
+      // 1. THEME PRESETS & APPLICATION STATE
+      // =========================================================================
+      const THEME_PRESETS = {
+        warmPaper:     { name: 'Warm Paper',     bg: '#F4ECD8', txt: '#2B2520', isDark: false },
+        softCream:     { name: 'Soft Cream',     bg: '#FBF8F1', txt: '#2C2824', isDark: false },
+        sageGreen:     { name: 'Sage Green',     bg: '#E6EFE6', txt: '#1F2D24', isDark: false },
+        softDark:      { name: 'Soft Dark',      bg: '#1E2024', txt: '#D4D7DC', isDark: true  },
+        midnightSlate: { name: 'Midnight Slate', bg: '#16191E', txt: '#C8D0D8', isDark: true  },
+        custom:        { name: 'Custom',         bg: '#F4ECD8', txt: '#2B2520', isDark: false }
+      };
+
+      const state = {
+        pdfDoc: null,
+        fileName: '',
+        totalPages: 0,
+        currentPage: 1,
+
+        // Theme settings
+        activeTheme: 'warmPaper',
+        bgColor: '#F4ECD8',
+        txtColor: '#2B2520',
+        isDark: false,
+
+        // Cleanup & Clarity sliders
+        watermarkStrength: 75,  // 0..100
+        contrastSlider: 85,     // 0..100
+        crispness: 15,          // 0..100
+        diagramBrightness: 86,  // 50..100
+        protectDiagrams: true,
+        showDetectedBoxes: false,
+
+        // Viewer UI
+        compareOriginal: false,
+        readerMode: false,
+        zoomPercent: 100,
+        fitMode: true,
+        baseDisplayWidth: 0,
+
+        // Async control
+        renderTaskId: 0,
+        debounceTimer: null,
+        isExporting: false,
+        cancelExport: false
+      };
+
+      // Offscreen raw canvas storing unmodified high-DPI rendered page
+      const rawCanvas = document.createElement('canvas');
+      const rawCtx = rawCanvas.getContext('2d', { willReadFrequently: true });
+      let cachedRawImageData = null;
+      let cachedDiagramBoxes = [];
+
+      // =========================================================================
+      // 2. DOM ELEMENT REFERENCES
+      // =========================================================================
+      const dom = {
+        topToolbar: document.getElementById('topToolbar'),
+        sidebarToggleBtn: document.getElementById('sidebarToggleBtn'),
+        controlsSidebar: document.getElementById('controlsSidebar'),
+        mobileSidebarBackdrop: document.getElementById('mobileSidebarBackdrop'),
+        headerFileMeta: document.getElementById('headerFileMeta'),
+
+        viewerControls: document.getElementById('viewerControls'),
+        prevPageBtn: document.getElementById('prevPageBtn'),
+        nextPageBtn: document.getElementById('nextPageBtn'),
+        pageNumInput: document.getElementById('pageNumInput'),
+        totalPagesLabel: document.getElementById('totalPagesLabel'),
+
+        zoomOutBtn: document.getElementById('zoomOutBtn'),
+        zoomInBtn: document.getElementById('zoomInBtn'),
+        zoomPercentLabel: document.getElementById('zoomPercentLabel'),
+        fitWidthBtn: document.getElementById('fitWidthBtn'),
+
+        compareBtn: document.getElementById('compareBtn'),
+        compareBadge: document.getElementById('compareBadge'),
+        readerModeBtn: document.getElementById('readerModeBtn'),
+        exitReaderBtn: document.getElementById('exitReaderBtn'),
+
+        pdfFileInput: document.getElementById('pdfFileInput'),
+        dropZone: document.getElementById('dropZone'),
+        openPdfBtn: document.getElementById('openPdfBtn'),
+        emptyOpenBtn: document.getElementById('emptyOpenBtn'),
+        loadedFileCard: document.getElementById('loadedFileCard'),
+        loadedFileName: document.getElementById('loadedFileName'),
+        loadedFilePages: document.getElementById('loadedFilePages'),
+        replacePdfBtn: document.getElementById('replacePdfBtn'),
+
+        themeCards: document.querySelectorAll('.theme-card'),
+        bgColorPicker: document.getElementById('bgColorPicker'),
+        txtColorPicker: document.getElementById('txtColorPicker'),
+        bgColorHex: document.getElementById('bgColorHex'),
+        txtColorHex: document.getElementById('txtColorHex'),
+
+        wmStrengthSlider: document.getElementById('wmStrengthSlider'),
+        wmStrengthVal: document.getElementById('wmStrengthVal'),
+        contrastSlider: document.getElementById('contrastSlider'),
+        contrastVal: document.getElementById('contrastVal'),
+        crispnessSlider: document.getElementById('crispnessSlider'),
+        crispnessVal: document.getElementById('crispnessVal'),
+        resetSlidersBtn: document.getElementById('resetSlidersBtn'),
+
+        protectDiagramsToggle: document.getElementById('protectDiagramsToggle'),
+        diagramBrightnessWrap: document.getElementById('diagramBrightnessWrap'),
+        diagramBrightnessSlider: document.getElementById('diagramBrightnessSlider'),
+        diagramBrightnessVal: document.getElementById('diagramBrightnessVal'),
+        showBoxesToggle: document.getElementById('showBoxesToggle'),
+        detectedBoxCount: document.getElementById('detectedBoxCount'),
+
+        exportQualitySelect: document.getElementById('exportQualitySelect'),
+        pageRangeInput: document.getElementById('pageRangeInput'),
+        exportPdfBtn: document.getElementById('exportPdfBtn'),
+        exportModal: document.getElementById('exportModal'),
+        exportPercentText: document.getElementById('exportPercentText'),
+        exportStatusText: document.getElementById('exportStatusText'),
+        exportProgressBar: document.getElementById('exportProgressBar'),
+        cancelExportBtn: document.getElementById('cancelExportBtn'),
+
+        viewportArea: document.getElementById('viewportArea'),
+        emptyState: document.getElementById('emptyState'),
+        canvasStage: document.getElementById('canvasStage'),
+        pageLoadingOverlay: document.getElementById('pageLoadingOverlay'),
+        previewCanvas: document.getElementById('previewCanvas'),
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      const previewCtx = dom.previewCanvas.getContext('2d', { willReadFrequently: true });
+
+      // =========================================================================
+      // 3. UTILITY FUNCTIONS (COLOR, MATH, TOAST, PAGE RANGES)
+      // =========================================================================
+
+      function showToast(message, type) {
+        const toast = document.createElement('div');
+        const colors =
+          type === 'error'
+            ? 'bg-red-950/95 border-red-500/50 text-red-200'
+            : type === 'success'
+            ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+            : 'bg-studioPanel/95 border-studioBorder text-inkPrimary';
+
+        toast.className =
+          'px-4 py-2 rounded-xl border text-xs font-medium shadow-2xl transition-opacity duration-200 ' + colors;
+        toast.textContent = message;
+        dom.toastContainer.appendChild(toast);
+
+        setTimeout(function () {
+          toast.style.opacity = '0';
+          setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 220);
+        }, 2800);
+      }
+
+      function clampByte(v) {
+        return v < 0 ? 0 : v > 255 ? 255 : v;
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        if (edge1 === edge0) return x < edge0 ? 0 : 1;
+        const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+        return t * t * (3 - 2 * t);
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        return {
+          r: (num >> 16) & 255,
+          g: (num >> 8) & 255,
+          b: num & 255
+        };
+      }
+
+      function getLuminance(r, g, b) {
+        return 0.299 * r + 0.587 * g + 0.114 * b;
+      }
+
+      function rgbToHsl(r, g, b) {
+        const rf = r / 255;
+        const gf = g / 255;
+        const bf = b / 255;
+        const max = rf > gf ? (rf > bf ? rf : bf) : (gf > bf ? gf : bf);
+        const min = rf < gf ? (rf < bf ? rf : bf) : (gf < bf ? gf : bf);
+        const l = (max + min) * 0.5;
+        let h = 0;
+        let s = 0;
+
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          if (max === rf) {
+            h = (gf - bf) / d + (gf < bf ? 6 : 0);
+          } else if (max === gf) {
+            h = (bf - rf) / d + 2;
+          } else {
+            h = (rf - gf) / d + 4;
+          }
+          h /= 6;
+        }
+        return [h, s, l];
+      }
+
+      function hslToRgb(h, s, l) {
+        if (s === 0) {
+          const v = l * 255;
+          return [v, v, v];
+        }
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        const hue2rgb = function (t) {
+          if (t < 0) t += 1;
+          if (t > 1) t -= 1;
+          if (t < 1 / 6) return p + (q - p) * 6 * t;
+          if (t < 0.5) return q;
+          if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+          return p;
+        };
+        return [
+          hue2rgb(h + 1 / 3) * 255,
+          hue2rgb(h) * 255,
+          hue2rgb(h - 1 / 3) * 255
+        ];
+      }
+
+      function parsePageRange(rangeText, totalPages) {
+        const trimmed = rangeText.trim();
+        if (!trimmed) {
+          const all = [];
+          for (let i = 1; i <= totalPages; i++) all.push(i);
+          return all;
+        }
+        const pageSet = new Set();
+        const parts = trimmed.split(',');
+        for (let i = 0; i < parts.length; i++) {
+          const part = parts[i].trim();
+          if (!part) continue;
+          if (part.indexOf('-') !== -1) {
+            const bounds = part.split('-').map(function (n) { return parseInt(n.trim(), 10); });
+            if (bounds.length === 2 && !isNaN(bounds[0]) && !isNaN(bounds[1])) {
+              const start = Math.max(1, Math.min(bounds[0], bounds[1]));
+              const end = Math.min(totalPages, Math.max(bounds[0], bounds[1]));
+              for (let p = start; p <= end; p++) pageSet.add(p);
+            }
+          } else {
+            const single = parseInt(part, 10);
+            if (!isNaN(single) && single >= 1 && single <= totalPages) {
+              pageSet.add(single);
+            }
+          }
+        }
+        return Array.from(pageSet).sort(function (a, b) { return a - b; });
+      }
+
+      // =========================================================================
+      // 4. HIGH-QUALITY 2-PASS DIAGRAM DETECTOR & ZERO-HALO PIXEL ENGINE
+      // =========================================================================
+
+      /**
+       * Pass 1: Fast Coarse-Grid Diagram & Figure Box Detector.
+       * Detects 2D colored/tinted figure regions (biology diagrams, yellow ECG/cell boxes,
+       * heart/circulation illustrations) while excluding thin colored headings & TOC lines.
+       */
+      function detectDiagramBoxes(srcImageData) {
+        const width = srcImageData.width;
+        const height = srcImageData.height;
+        const data = srcImageData.data;
+
+        const blockSize = Math.max(8, Math.round(width / 100));
+        const cols = Math.ceil(width / blockSize);
+        const rows = Math.ceil(height / blockSize);
+
+        const active = new Uint8Array(cols * rows);
+        const density = new Float32Array(cols * rows);
+
+        // Step 1: Identify blocks with substantial colored or pastel-tinted pixels
+        const sampleStep = Math.max(1, Math.floor(blockSize / 4));
+        for (let by = 0; by < rows; by++) {
+          const yStart = by * blockSize;
+          const yEnd = Math.min(height, yStart + blockSize);
+          for (let bx = 0; bx < cols; bx++) {
+            const xStart = bx * blockSize;
+            const xEnd = Math.min(width, xStart + blockSize);
+
+            let colored = 0;
+            let total = 0;
+            for (let y = yStart; y < yEnd; y += sampleStep) {
+              const rowOff = y * width;
+              for (let x = xStart; x < xEnd; x += sampleStep) {
+                const idx = (rowOff + x) << 2;
+                const r = data[idx];
+                const g = data[idx + 1];
+                const b = data[idx + 2];
+                const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+                const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
+                const chroma = maxC - minC;
+                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+                if (chroma >= 15 && lum < 252) {
+                  colored++;
+                }
+                total++;
+              }
+            }
+
+            const ratio = total > 0 ? colored / total : 0;
+            const bIdx = by * cols + bx;
+            density[bIdx] = ratio;
+            if (ratio >= 0.20) {
+              active[bIdx] = 1;
+            }
+          }
+        }
+
+        // Step 2: Light 1-block morphological closing to bridge labels inside figures
+        const closed = new Uint8Array(cols * rows);
+        for (let by = 0; by < rows; by++) {
+          for (let bx = 0; bx < cols; bx++) {
+            const idx = by * cols + bx;
+            if (active[idx]) {
+              closed[idx] = 1;
+              continue;
+            }
+            const hasL = bx > 0 && active[idx - 1];
+            const hasR = bx < cols - 1 && active[idx + 1];
+            const hasU = by > 0 && active[idx - cols];
+            const hasD = by < rows - 1 && active[idx + cols];
+            if ((hasL && hasR) || (hasU && hasD)) {
+              closed[idx] = 1;
+            }
+          }
+        }
+
+        // Step 3: Connected-component BFS with geometric filters (width >= 9%, height >= 5%)
+        const visited = new Uint8Array(cols * rows);
+        const queue = new Int32Array(cols * rows);
+        const rawBoxes = [];
+
+        const minBoxW = width * 0.09;
+        const minBoxH = height * 0.05;
+        const padPx = Math.max(10, Math.round(blockSize * 0.9));
+
+        for (let by = 0; by < rows; by++) {
+          for (let bx = 0; bx < cols; bx++) {
+            const start = by * cols + bx;
+            if (!closed[start] || visited[start]) continue;
+
+            let head = 0;
+            let tail = 0;
+            queue[tail++] = start;
+            visited[start] = 1;
+
+            let minX = bx, maxX = bx;
+            let minY = by, maxY = by;
+            let activeCells = 0;
+            let densitySum = 0;
+
+            while (head < tail) {
+              const curr = queue[head++];
+              const cx = curr % cols;
+              const cy = (curr / cols) | 0;
+
+              if (cx < minX) minX = cx;
+              if (cx > maxX) maxX = cx;
+              if (cy < minY) minY = cy;
+              if (cy > maxY) maxY = cy;
+
+              if (active[curr]) {
+                activeCells++;
+                densitySum += density[curr];
+              }
+
+              for (let dy = -1; dy <= 1; dy++) {
+                const ny = cy + dy;
+                if (ny < 0 || ny >= rows) continue;
+                for (let dx = -1; dx <= 1; dx++) {
+                  if (dx === 0 && dy === 0) continue;
+                  const nx = cx + dx;
+                  if (nx < 0 || nx >= cols) continue;
+                  const nIdx = ny * cols + nx;
+                  if (closed[nIdx] && !visited[nIdx]) {
+                    visited[nIdx] = 1;
+                    queue[tail++] = nIdx;
+                  }
+                }
+              }
+            }
+
+            const x0 = minX * blockSize;
+            const y0 = minY * blockSize;
+            const boxW = Math.min(width, (maxX + 1) * blockSize) - x0;
+            const boxH = Math.min(height, (maxY + 1) * blockSize) - y0;
+            const avgDensity = activeCells > 0 ? densitySum / activeCells : 0;
+
+            if (boxW >= minBoxW && boxH >= minBoxH && avgDensity >= 0.30) {
+              const px = Math.max(0, x0 - padPx);
+              const py = Math.max(0, y0 - padPx);
+              rawBoxes.push({
+                x: px,
+                y: py,
+                w: Math.min(width - px, boxW + padPx * 2),
+                h: Math.min(height - py, boxH + padPx * 2)
+              });
+            }
+          }
+        }
+
+        // Step 4: Merge overlapping or closely adjacent boxes
+        const mergeGap = Math.max(8, Math.round(blockSize * 0.85));
+        let changed = true;
+        while (changed) {
+          changed = false;
+          for (let i = 0; i < rawBoxes.length; i++) {
+            for (let j = i + 1; j < rawBoxes.length; j++) {
+              const a = rawBoxes[i];
+              const b = rawBoxes[j];
+              const ovX = a.x <= b.x + b.w + mergeGap && b.x <= a.x + a.w + mergeGap;
+              const ovY = a.y <= b.y + b.h + mergeGap && b.y <= a.y + a.h + mergeGap;
+              if (ovX && ovY) {
+                const nx = Math.min(a.x, b.x);
+                const ny = Math.min(a.y, b.y);
+                const nr = Math.max(a.x + a.w, b.x + b.w);
+                const nb = Math.max(a.y + a.h, b.y + b.h);
+                rawBoxes[i] = { x: nx, y: ny, w: nr - nx, h: nb - ny };
+                rawBoxes.splice(j, 1);
+                changed = true;
+                break;
+              }
+            }
+            if (changed) break;
+          }
+        }
+
+        return rawBoxes;
+      }
+
+      /**
+       * Lightweight 3x3 Unsharp Mask pass for sharp, readable text without halo ringing.
+       */
+      function applyUnsharpMask(imageData, crispnessPercent) {
+        if (crispnessPercent <= 0) return;
+        const width = imageData.width;
+        const height = imageData.height;
+        const data = imageData.data;
+        const copy = new Uint8ClampedArray(data);
+        const amount = (crispnessPercent / 100) * 0.45;
+
+        for (let y = 1; y < height - 1; y++) {
+          const row = y * width;
+          for (let x = 1; x < width - 1; x++) {
+            const idx = (row + x) << 2;
+            const up = (row - width + x) << 2;
+            const dn = (row + width + x) << 2;
+            const lt = idx - 4;
+            const rt = idx + 4;
+
+            for (let c = 0; c < 3; c++) {
+              const center = copy[idx + c];
+              const blur =
+                (copy[up + c] + copy[dn + c] + copy[lt + c] + copy[rt + c] + center * 4) * 0.125;
+              const diff = center - blur;
+              if (diff > 2 || diff < -2) {
+                data[idx + c] = clampByte(center + diff * amount);
+              }
+            }
+          }
+        }
+      }
+
+      /**
+       * Pass 2: Full Zero-Halo Pixel Processing Pipeline.
+       */
+      function processPagePixels(srcImageData, dstImageData, diagramBoxes) {
+        const src = srcImageData.data;
+        const dst = dstImageData.data;
+        const width = srcImageData.width;
+        const height = srcImageData.height;
+
+        const bg = hexToRgb(state.bgColor);
+        const txt = hexToRgb(state.txtColor);
+        const bgLum = getLuminance(bg.r, bg.g, bg.b) / 255;
+        const txtLum = getLuminance(txt.r, txt.g, txt.b) / 255;
+        const isDark = state.isDark;
+
+        // Map Watermark Strength (0..100%) to dynamic smoothstep luminance threshold
+        // 0% -> off; 75% -> threshold ~194 (erases NCERT diagonal light-grey cleanly); 100% -> ~162
+        const wmStrength = state.watermarkStrength;
+        const wmEnabled = wmStrength > 0;
+        const wmThreshold = 248 - (wmStrength / 100) * 84;
+        const wmLow = Math.max(0, wmThreshold - 22);
+        const wmHigh = Math.min(255, wmThreshold + 10);
+        const chromaLow = 10;
+        const chromaHigh = 28;
+
+        // Map Text Softness / Contrast slider (0..100, default 85) -> factor 0.65..1.18
+        const contrastFactor = 0.65 + (state.contrastSlider / 100) * 0.53;
+        const invContrast = 1 / contrastFactor;
+
+        const useProtect = state.protectDiagrams && diagramBoxes && diagramBoxes.length > 0;
+        const diagDim = state.diagramBrightness / 100;
+        const boxRadius = Math.max(8, Math.round(width * 0.009));
+        const featherPx = Math.max(4, Math.round(width * 0.0035));
+
+        const bgR = bg.r, bgG = bg.g, bgB = bg.b;
+        const txtR = txt.r, txtG = txt.g, txtB = txt.b;
+        const inv255 = 1 / 255;
+
+        for (let y = 0; y < height; y++) {
+          // Pre-filter boxes intersecting this scanline
+          let rowBoxes = null;
+          if (useProtect) {
+            for (let b = 0; b < diagramBoxes.length; b++) {
+              const box = diagramBoxes[b];
+              if (y >= box.y && y < box.y + box.h) {
+                if (!rowBoxes) rowBoxes = [];
+                rowBoxes.push(box);
+              }
+            }
+          }
+
+          const rowOff = y * width;
+
+          for (let x = 0; x < width; x++) {
+            const i = (rowOff + x) << 2;
+            let r = src[i];
+            let g = src[i + 1];
+            let b = src[i + 2];
+
+            // Compute smooth rounded-corner diagram protection alpha (0 outside, 1 inside)
+            let diagAlpha = 0;
+            if (rowBoxes) {
+              for (let k = 0; k < rowBoxes.length; k++) {
+                const bx = rowBoxes[k];
+                if (x >= bx.x && x < bx.x + bx.w) {
+                  const lx = x - bx.x;
+                  const ly = y - bx.y;
+                  const rx = bx.x + bx.w - 1 - x;
+                  const ry = bx.y + bx.h - 1 - y;
+
+                  let distInside;
+                  const dx = lx < boxRadius ? boxRadius - lx : rx < boxRadius ? boxRadius - rx : 0;
+                  const dy = ly < boxRadius ? boxRadius - ly : ry < boxRadius ? boxRadius - ry : 0;
+
+                  if (dx > 0 && dy > 0) {
+                    distInside = boxRadius - Math.sqrt(dx * dx + dy * dy);
+                  } else {
+                    distInside = Math.min(lx, ly, rx, ry);
+                  }
+
+                  if (distInside > 0) {
+                    const a = smoothstep(0, featherPx, distInside);
+                    if (a > diagAlpha) diagAlpha = a;
+                  }
+                }
+              }
+            }
+
+            const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+            const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
+            const chroma = maxC - minC;
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+            // --- Compute Page-Styled Pixel (Outside Diagram) ---
+            let pr = r, pg = g, pb = b;
+            if (wmEnabled && chroma < chromaHigh && lum > wmLow) {
+              const lumW = smoothstep(wmLow, wmHigh, lum);
+              const neutW = 1 - smoothstep(chromaLow, chromaHigh, chroma);
+              const erase = lumW * neutW;
+              if (erase > 0) {
+                pr = pr + (255 - pr) * erase;
+                pg = pg + (255 - pg) * erase;
+                pb = pb + (255 - pb) * erase;
+              }
+            }
+
+            let pageR, pageG, pageB;
+
+            if (!isDark) {
+              // LIGHT THEME:
+              // Neutral pixels interpolate smoothly between theme text & paper background.
+              // Colored headings blend softly via multiply/tint so anti-aliased edges stay silky.
+              const pMax = pr > pg ? (pr > pb ? pr : pb) : (pg > pb ? pg : pb);
+              const pMin = pr < pg ? (pr < pb ? pr : pb) : (pg < pb ? pg : pb);
+              const pChroma = pMax - pMin;
+              const pLum = (0.299 * pr + 0.587 * pg + 0.114 * pb) * inv255;
+
+              const inkAmount = Math.pow(Math.max(0, Math.min(1, 1 - pLum)), invContrast);
+              const neutR = bgR + (txtR - bgR) * inkAmount;
+              const neutG = bgG + (txtG - bgG) * inkAmount;
+              const neutB = bgB + (txtB - bgB) * inkAmount;
+
+              const colorWeight = smoothstep(6, 26, pChroma);
+              if (colorWeight <= 0) {
+                pageR = neutR;
+                pageG = neutG;
+                pageB = neutB;
+              } else {
+                // Soft multiply onto warm/sage paper background
+                const adjR = clampByte(255 - (255 - pr) * contrastFactor);
+                const adjG = clampByte(255 - (255 - pg) * contrastFactor);
+                const adjB = clampByte(255 - (255 - pb) * contrastFactor);
+                const colR = adjR * bgR * inv255;
+                const colG = adjG * bgG * inv255;
+                const colB = adjB * bgB * inv255;
+
+                pageR = neutR + (colR - neutR) * colorWeight;
+                pageG = neutG + (colG - neutG) * colorWeight;
+                pageB = neutB + (colB - neutB) * colorWeight;
+              }
+            } else {
+              // DARK THEME:
+              // Neutral text interpolates smoothly from dark bg -> soft light text.
+              // Colored headings use continuous monotonic HSL lightness inversion (zero dark halos).
+              if (pr === pg && pg === pb) {
+                const invL = 1 - pr * inv255;
+                const t = Math.pow(invL, invContrast);
+                pageR = bgR + (txtR - bgR) * t;
+                pageG = bgG + (txtG - bgG) * t;
+                pageB = bgB + (txtB - bgB) * t;
+              } else {
+                const hsl = rgbToHsl(pr, pg, pb);
+                const h = hsl[0];
+                const s = hsl[1];
+                const l = hsl[2];
+
+                const invL = 1 - l;
+                const t = Math.pow(invL, invContrast);
+
+                const neutR = bgR + (txtR - bgR) * t;
+                const neutG = bgG + (txtG - bgG) * t;
+                const neutB = bgB + (txtB - bgB) * t;
+
+                const colorWeight = smoothstep(0.025, 0.14, s);
+                if (colorWeight <= 0) {
+                  pageR = neutR;
+                  pageG = neutG;
+                  pageB = neutB;
+                } else {
+                  const outL = bgLum + t * (txtLum - bgLum);
+                  const outS = Math.min(0.90, s * 0.88);
+                  const rgb = hslToRgb(h, outS, outL);
+                  pageR = neutR + (rgb[0] - neutR) * colorWeight;
+                  pageG = neutG + (rgb[1] - neutG) * colorWeight;
+                  pageB = neutB + (rgb[2] - neutB) * colorWeight;
+                }
+              }
+            }
+
+            // --- Compute Protected Diagram Pixel (Inside Diagram Box) ---
+            if (diagAlpha > 0) {
+              let dr = r, dg = g, db = b;
+              // Light watermark cleanup on very bright neutral grey pixels inside diagrams
+              if (wmEnabled && chroma < 20 && lum > 212) {
+                const lightErase = smoothstep(212, 238, lum) * (1 - smoothstep(8, 20, chroma));
+                dr = dr + (255 - dr) * lightErase;
+                dg = dg + (255 - dg) * lightErase;
+                db = db + (255 - db) * lightErase;
+              }
+
+              let diagR, diagG, diagB;
+              if (isDark) {
+                // Keep original colors & black diagram labels crisp and un-inverted, gently dimmed
+                diagR = dr * diagDim * 1.01;
+                diagG = dg * diagDim * 0.99;
+                diagB = db * diagDim * 0.95;
+              } else {
+                // Subtle paper harmony without dulling vivid biology/physics diagram colors
+                diagR = dr * (0.35 + 0.65 * bgR * inv255);
+                diagG = dg * (0.35 + 0.65 * bgG * inv255);
+                diagB = db * (0.35 + 0.65 * bgB * inv255);
+              }
+
+              dst[i]     = clampByte(pageR + (diagR - pageR) * diagAlpha);
+              dst[i + 1] = clampByte(pageG + (diagG - pageG) * diagAlpha);
+              dst[i + 2] = clampByte(pageB + (diagB - pageB) * diagAlpha);
+            } else {
+              dst[i]     = clampByte(pageR);
+              dst[i + 1] = clampByte(pageG);
+              dst[i + 2] = clampByte(pageB);
+            }
+            dst[i + 3] = 255;
+          }
+        }
+
+        // Optional lightweight 3x3 unsharp mask pass
+        if (state.crispness > 0) {
+          applyUnsharpMask(dstImageData, state.crispness);
+        }
+      }
+
+      // =========================================================================
+      // 5. PDF LOADING, RENDERING & ZOOM MANAGEMENT
+      // =========================================================================
+
+      async function loadPdfFile(file) {
+        if (!file) return;
+        if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+          showToast('Please select a valid PDF file.', 'error');
+          return;
+        }
+
+        if (typeof pdfjsLib === 'undefined') {
+          showToast('PDF.js failed to load. Please check your internet connection.', 'error');
+          return;
+        }
+
+        try {
+          showToast('Loading PDF...', 'info');
+          const buffer = await file.arrayBuffer();
+          const loadingTask = pdfjsLib.getDocument({ data: buffer });
+          const pdf = await loadingTask.promise;
+
+          state.pdfDoc = pdf;
+          state.fileName = file.name;
+          state.totalPages = pdf.numPages;
+          state.currentPage = 1;
+          state.compareOriginal = false;
+          state.fitMode = true;
+
+          // Update UI state
+          dom.emptyState.classList.add('hidden');
+          dom.canvasStage.classList.remove('hidden');
+          dom.viewerControls.classList.remove('opacity-40', 'pointer-events-none');
+          dom.compareBtn.disabled = false;
+          dom.exportPdfBtn.disabled = false;
+
+          dom.loadedFileCard.classList.remove('hidden');
+          dom.loadedFileName.textContent = file.name;
+          dom.loadedFilePages.textContent = pdf.numPages + (pdf.numPages === 1 ? ' page loaded' : ' pages loaded');
+          dom.headerFileMeta.textContent = file.name + ' • ' + pdf.numPages + ' pages';
+          dom.totalPagesLabel.textContent = String(pdf.numPages);
+          dom.pageNumInput.max = String(pdf.numPages);
+          dom.pageNumInput.value = '1';
+
+          updateCompareUI();
+          await renderCurrentPage();
+          showToast('Loaded "' + file.name + '" (' + pdf.numPages + ' pages)', 'success');
+        } catch (err) {
+          console.error('PDF Load Error:', err);
+          showToast('Could not open PDF. The file may be corrupted or encrypted.', 'error');
+        }
+      }
+
+      async function renderCurrentPage() {
+        if (!state.pdfDoc) return;
+        const taskId = ++state.renderTaskId;
+        dom.pageLoadingOverlay.classList.remove('hidden');
+
+        try {
+          const page = await state.pdfDoc.getPage(state.currentPage);
+          if (taskId !== state.renderTaskId) return;
+
+          // High-DPI supersampled rendering at 2.2x scale for crisp typography
+          const previewScale = 2.2;
+          const viewport = page.getViewport({ scale: previewScale });
+
+          rawCanvas.width = Math.floor(viewport.width);
+          rawCanvas.height = Math.floor(viewport.height);
+
+          rawCtx.fillStyle = '#FFFFFF';
+          rawCtx.fillRect(0, 0, rawCanvas.width, rawCanvas.height);
+
+          await page.render({
+            canvasContext: rawCtx,
+            viewport: viewport
+          }).promise;
+
+          if (taskId !== state.renderTaskId) return;
+
+          // Cache raw pixels and run Pass 1 diagram detection once per page
+          cachedRawImageData = rawCtx.getImageData(0, 0, rawCanvas.width, rawCanvas.height);
+          cachedDiagramBoxes = detectDiagramBoxes(cachedRawImageData);
+          dom.detectedBoxCount.textContent = '(' + cachedDiagramBoxes.length + ')';
+
+          dom.previewCanvas.width = rawCanvas.width;
+          dom.previewCanvas.height = rawCanvas.height;
+
+          // Base CSS display width at 100% zoom (CSS pixels ~ viewport at 1.0x * 1.15)
+          state.baseDisplayWidth = Math.round(rawCanvas.width / previewScale * 1.25);
+
+          applyPreviewProcessing();
+          applyCanvasZoom();
+          updateNavButtons();
+        } catch (err) {
+          console.error('Page Render Error:', err);
+          showToast('Failed to render page ' + state.currentPage, 'error');
+        } finally {
+          if (taskId === state.renderTaskId) {
+            dom.pageLoadingOverlay.classList.add('hidden');
+          }
+        }
+      }
+
+      function applyPreviewProcessing() {
+        if (!cachedRawImageData) return;
+
+        if (state.compareOriginal) {
+          previewCtx.putImageData(cachedRawImageData, 0, 0);
+          return;
+        }
+
+        const outData = previewCtx.createImageData(
+          cachedRawImageData.width,
+          cachedRawImageData.height
+        );
+        processPagePixels(cachedRawImageData, outData, cachedDiagramBoxes);
+        previewCtx.putImageData(outData, 0, 0);
+
+        // Optional dashed overlay for detected diagram boxes
+        if (state.showDetectedBoxes && state.protectDiagrams && cachedDiagramBoxes.length > 0) {
+          previewCtx.save();
+          previewCtx.strokeStyle = '#54B8A6';
+          previewCtx.lineWidth = Math.max(3, Math.round(cachedRawImageData.width / 380));
+          previewCtx.setLineDash([12, 7]);
+          for (let i = 0; i < cachedDiagramBoxes.length; i++) {
+            const box = cachedDiagramBoxes[i];
+            previewCtx.strokeRect(box.x, box.y, box.w, box.h);
+          }
+          previewCtx.restore();
+        }
+      }
+
+      function scheduleReprocess() {
+        if (!cachedRawImageData) return;
+        if (state.debounceTimer) clearTimeout(state.debounceTimer);
+        state.debounceTimer = setTimeout(function () {
+          state.debounceTimer = null;
+          applyPreviewProcessing();
+        }, 45);
+      }
+
+      function applyCanvasZoom() {
+        if (!state.pdfDoc || !state.baseDisplayWidth) return;
+        if (state.fitMode) {
+          const availW = Math.max(260, dom.viewportArea.clientWidth - 48);
+          const targetW = Math.min(availW, 960);
+          dom.previewCanvas.style.width = targetW + 'px';
+          dom.previewCanvas.style.height = 'auto';
+          const pct = Math.round((targetW / state.baseDisplayWidth) * 100);
+          state.zoomPercent = pct;
+          dom.zoomPercentLabel.textContent = pct + '%';
+        } else {
+          const targetW = Math.max(240, Math.round(state.baseDisplayWidth * (state.zoomPercent / 100)));
+          dom.previewCanvas.style.width = targetW + 'px';
+          dom.previewCanvas.style.height = 'auto';
+          dom.zoomPercentLabel.textContent = state.zoomPercent + '%';
+        }
+      }
+
+      function updateNavButtons() {
+        dom.pageNumInput.value = String(state.currentPage);
+        dom.prevPageBtn.disabled = state.currentPage <= 1;
+        dom.nextPageBtn.disabled = state.currentPage >= state.totalPages;
+      }
+
+      function goToPage(pageNum) {
+        if (!state.pdfDoc) return;
+        const clamped = Math.max(1, Math.min(state.totalPages, pageNum));
+        if (clamped !== state.currentPage) {
+          state.currentPage = clamped;
+          renderCurrentPage();
+          dom.viewportArea.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          dom.pageNumInput.value = String(state.currentPage);
+        }
+      }
+
+      // =========================================================================
+      // 6. THEME & UI HELPERS
+      // =========================================================================
+
+      function selectTheme(themeKey) {
+        const preset = THEME_PRESETS[themeKey];
+        if (!preset) return;
+        state.activeTheme = themeKey;
+
+        if (themeKey !== 'custom') {
+          state.bgColor = preset.bg;
+          state.txtColor = preset.txt;
+          state.isDark = preset.isDark;
+        } else {
+          const bg = hexToRgb(state.bgColor);
+          state.isDark = getLuminance(bg.r, bg.g, bg.b) < 128;
+        }
+
+        syncThemeUI();
+        scheduleReprocess();
+      }
+
+      function syncThemeUI() {
+        dom.bgColorPicker.value = state.bgColor;
+        dom.txtColorPicker.value = state.txtColor;
+        dom.bgColorHex.textContent = state.bgColor.toUpperCase();
+        dom.txtColorHex.textContent = state.txtColor.toUpperCase();
+
+        dom.themeCards.forEach(function (btn) {
+          const isActive = btn.getAttribute('data-theme') === state.activeTheme;
+          btn.classList.toggle('border-accentAmber', isActive);
+          btn.classList.toggle('ring-1', isActive);
+          btn.classList.toggle('ring-accentAmber/40', isActive);
+          btn.classList.toggle('border-studioBorder', !isActive);
+        });
+
+        // Show Diagram Brightness slider clearly when Protect Diagrams is ON
+        dom.diagramBrightnessWrap.classList.toggle('opacity-45', !state.protectDiagrams);
+        dom.diagramBrightnessSlider.disabled = !state.protectDiagrams;
+      }
+
+      function updateCompareUI() {
+        dom.compareBadge.classList.toggle('hidden', !state.compareOriginal);
+        dom.compareBtn.classList.toggle('bg-accentAmber', state.compareOriginal);
+        dom.compareBtn.classList.toggle('text-studioBg', state.compareOriginal);
+        dom.compareBtn.classList.toggle('border-accentAmber', state.compareOriginal);
+        dom.compareBtn.classList.toggle('bg-studioCard', !state.compareOriginal);
+        dom.compareBtn.classList.toggle('text-inkMuted', !state.compareOriginal);
+      }
+
+      function toggleReaderMode(forceVal) {
+        state.readerMode = typeof forceVal === 'boolean' ? forceVal : !state.readerMode;
+        dom.controlsSidebar.classList.toggle('hidden', state.readerMode);
+        dom.mobileSidebarBackdrop.classList.add('hidden');
+        dom.exitReaderBtn.classList.toggle('hidden', !state.readerMode);
+        dom.readerModeBtn.classList.toggle('border-accentAmber', state.readerMode);
+        dom.readerModeBtn.classList.toggle('text-accentAmber', state.readerMode);
+        setTimeout(applyCanvasZoom, 120);
+      }
+
+      function toggleSidebar() {
+        if (state.readerMode) {
+          toggleReaderMode(false);
+          return;
+        }
+        const isMobile = window.innerWidth < 1024;
+        if (isMobile) {
+          const isHidden = dom.controlsSidebar.classList.contains('-translate-x-full');
+          dom.controlsSidebar.classList.toggle('-translate-x-full', !isHidden);
+          dom.mobileSidebarBackdrop.classList.toggle('hidden', !isHidden);
+        } else {
+          dom.controlsSidebar.classList.toggle('hidden');
+          setTimeout(applyCanvasZoom, 120);
+        }
+      }
+
+      function initResponsiveSidebar() {
+        if (window.innerWidth < 1024) {
+          dom.controlsSidebar.classList.add('-translate-x-full');
+        } else {
+          dom.controlsSidebar.classList.remove('-translate-x-full');
+          dom.mobileSidebarBackdrop.classList.add('hidden');
+        }
+      }
+
+      // =========================================================================
+      // 7. CLEAN MULTI-PAGE PDF EXPORT (jsPDF)
+      // =========================================================================
+
+      async function exportCleanPdf() {
+        if (!state.pdfDoc || state.isExporting) return;
+        if (typeof window.jspdf === 'undefined' || !window.jspdf.jsPDF) {
+          showToast('jsPDF library not loaded. Check your connection.', 'error');
+          return;
+        }
+
+        const pages = parsePageRange(dom.pageRangeInput.value, state.totalPages);
+        if (pages.length === 0) {
+          showToast('Invalid page range. Example: 1-5, 8', 'error');
+          return;
+        }
+
+        state.isExporting = true;
+        state.cancelExport = false;
+
+        const exportScale = parseFloat(dom.exportQualitySelect.value) || 2.8;
+        const { jsPDF } = window.jspdf;
+
+        dom.exportModal.classList.remove('hidden');
+        dom.exportProgressBar.style.width = '0%';
+        dom.exportPercentText.textContent = '0%';
+        dom.exportStatusText.textContent = 'Starting export of ' + pages.length + ' page(s)...';
+
+        const workCanvas = document.createElement('canvas');
+        const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+        let outPdf = null;
+
+        try {
+          for (let idx = 0; idx < pages.length; idx++) {
+            if (state.cancelExport) {
+              showToast('PDF export cancelled.', 'info');
+              return;
+            }
+
+            const pNum = pages[idx];
+            const pct = Math.round((idx / pages.length) * 100);
+            dom.exportPercentText.textContent = pct + '%';
+            dom.exportProgressBar.style.width = pct + '%';
+            dom.exportStatusText.textContent =
+              'Processing page ' + pNum + ' (' + (idx + 1) + ' of ' + pages.length + ')...';
+
+            // Yield to keep UI responsive and allow cancel clicks
+            await new Promise(function (resolve) { setTimeout(resolve, 15); });
+
+            const page = await state.pdfDoc.getPage(pNum);
+            const vp = page.getViewport({ scale: exportScale });
+
+            workCanvas.width = Math.floor(vp.width);
+            workCanvas.height = Math.floor(vp.height);
+            workCtx.fillStyle = '#FFFFFF';
+            workCtx.fillRect(0, 0, workCanvas.width, workCanvas.height);
+
+            await page.render({ canvasContext: workCtx, viewport: vp }).promise;
+
+            const rawData = workCtx.getImageData(0, 0, workCanvas.width, workCanvas.height);
+            const boxes = state.protectDiagrams ? detectDiagramBoxes(rawData) : [];
+            const processed = workCtx.createImageData(workCanvas.width, workCanvas.height);
+            processPagePixels(rawData, processed, boxes);
+            workCtx.putImageData(processed, 0, 0);
+
+            const imgData = workCanvas.toDataURL('image/jpeg', 0.93);
+            const ptW = vp.width / exportScale;
+            const ptH = vp.height / exportScale;
+            const orientation = ptW > ptH ? 'l' : 'p';
+
+            if (!outPdf) {
+              outPdf = new jsPDF({ orientation: orientation, unit: 'pt', format: [ptW, ptH] });
+            } else {
+              outPdf.addPage([ptW, ptH], orientation);
+            }
+            outPdf.addImage(imgData, 'JPEG', 0, 0, ptW, ptH, undefined, 'FAST');
+          }
+
+          if (state.cancelExport) return;
+
+          dom.exportPercentText.textContent = '100%';
+          dom.exportProgressBar.style.width = '100%';
+          dom.exportStatusText.textContent = 'Saving PDF file...';
+
+          const baseName = state.fileName.replace(/\.pdf$/i, '') || 'NCERT_Clean';
+          const themeSlug = state.activeTheme.replace(/\s+/g, '_');
+          outPdf.save(baseName + '_' + themeSlug + '_clean.pdf');
+          showToast('Clean PDF downloaded successfully!', 'success');
+        } catch (err) {
+          console.error('Export Error:', err);
+          showToast('Export failed: ' + (err.message || 'Unknown error'), 'error');
+        } finally {
+          state.isExporting = false;
+          dom.exportModal.classList.add('hidden');
+        }
+      }
+
+      // =========================================================================
+      // 8. EVENT LISTENERS
+      // =========================================================================
+
+      // Upload buttons & Drag-and-Drop
+      dom.openPdfBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        dom.pdfFileInput.click();
+      });
+      dom.emptyOpenBtn.addEventListener('click', function () {
+        dom.pdfFileInput.click();
+      });
+      dom.replacePdfBtn.addEventListener('click', function () {
+        dom.pdfFileInput.click();
+      });
+      dom.dropZone.addEventListener('click', function () {
+        dom.pdfFileInput.click();
+      });
+
+      dom.pdfFileInput.addEventListener('change', function (e) {
+        if (e.target.files && e.target.files[0]) {
+          loadPdfFile(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      ['dragenter', 'dragover'].forEach(function (evName) {
+        dom.dropZone.addEventListener(evName, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dom.dropZone.classList.add('border-accentAmber', 'bg-studioCard');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(function (evName) {
+        dom.dropZone.addEventListener(evName, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dom.dropZone.classList.remove('border-accentAmber', 'bg-studioCard');
+        });
+      });
+
+      dom.dropZone.addEventListener('drop', function (e) {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          loadPdfFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      // Theme Presets & Custom Colors
+      dom.themeCards.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectTheme(btn.getAttribute('data-theme'));
+        });
+      });
+
+      dom.bgColorPicker.addEventListener('input', function () {
+        state.activeTheme = 'custom';
+        state.bgColor = dom.bgColorPicker.value;
+        const bg = hexToRgb(state.bgColor);
+        state.isDark = getLuminance(bg.r, bg.g, bg.b) < 128;
+        syncThemeUI();
+        scheduleReprocess();
+      });
+
+      dom.txtColorPicker.addEventListener('input', function () {
+        state.activeTheme = 'custom';
+        state.txtColor = dom.txtColorPicker.value;
+        syncThemeUI();
+        scheduleReprocess();
+      });
+
+      // Sliders & Toggles
+      dom.wmStrengthSlider.addEventListener('input', function () {
+        state.watermarkStrength = parseInt(dom.wmStrengthSlider.value, 10);
+        dom.wmStrengthVal.textContent = state.watermarkStrength + '%';
+        scheduleReprocess();
+      });
+
+      dom.contrastSlider.addEventListener('input', function () {
+        state.contrastSlider = parseInt(dom.contrastSlider.value, 10);
+        dom.contrastVal.textContent = state.contrastSlider + '%';
+        scheduleReprocess();
+      });
+
+      dom.crispnessSlider.addEventListener('input', function () {
+        state.crispness = parseInt(dom.crispnessSlider.value, 10);
+        dom.crispnessVal.textContent = state.crispness + '%';
+        scheduleReprocess();
+      });
+
+      dom.diagramBrightnessSlider.addEventListener('input', function () {
+        state.diagramBrightness = parseInt(dom.diagramBrightnessSlider.value, 10);
+        dom.diagramBrightnessVal.textContent = state.diagramBrightness + '%';
+        scheduleReprocess();
+      });
+
+      dom.protectDiagramsToggle.addEventListener('change', function () {
+        state.protectDiagrams = dom.protectDiagramsToggle.checked;
+        syncThemeUI();
+        scheduleReprocess();
+      });
+
+      dom.showBoxesToggle.addEventListener('change', function () {
+        state.showDetectedBoxes = dom.showBoxesToggle.checked;
+        applyPreviewProcessing();
+      });
+
+      dom.resetSlidersBtn.addEventListener('click', function () {
+        state.watermarkStrength = 75;
+        state.contrastSlider = 85;
+        state.crispness = 15;
+        state.diagramBrightness = 86;
+        state.protectDiagrams = true;
+        state.showDetectedBoxes = false;
+
+        dom.wmStrengthSlider.value = '75';
+        dom.wmStrengthVal.textContent = '75%';
+        dom.contrastSlider.value = '85';
+        dom.contrastVal.textContent = '85%';
+        dom.crispnessSlider.value = '15';
+        dom.crispnessVal.textContent = '15%';
+        dom.diagramBrightnessSlider.value = '86';
+        dom.diagramBrightnessVal.textContent = '86%';
+        dom.protectDiagramsToggle.checked = true;
+        dom.showBoxesToggle.checked = false;
+
+        syncThemeUI();
+        scheduleReprocess();
+        showToast('Settings reset to defaults.', 'info');
+      });
+
+      // Navigation & Zoom
+      dom.prevPageBtn.addEventListener('click', function () { goToPage(state.currentPage - 1); });
+      dom.nextPageBtn.addEventListener('click', function () { goToPage(state.currentPage + 1); });
+
+      dom.pageNumInput.addEventListener('change', function () {
+        const val = parseInt(dom.pageNumInput.value, 10);
+        if (!isNaN(val)) goToPage(val);
+        else dom.pageNumInput.value = String(state.currentPage);
+      });
+
+      dom.zoomInBtn.addEventListener('click', function () {
+        state.fitMode = false;
+        state.zoomPercent = Math.min(250, state.zoomPercent + 15);
+        applyCanvasZoom();
+      });
+
+      dom.zoomOutBtn.addEventListener('click', function () {
+        state.fitMode = false;
+        state.zoomPercent = Math.max(40, state.zoomPercent - 15);
+        applyCanvasZoom();
+      });
+
+      dom.fitWidthBtn.addEventListener('click', function () {
+        state.fitMode = true;
+        applyCanvasZoom();
+      });
+
+      // Keyboard navigation (Left / Right arrows when not typing in an input)
+      window.addEventListener('keydown', function (e) {
+        if (!state.pdfDoc || state.isExporting) return;
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goToPage(state.currentPage - 1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          goToPage(state.currentPage + 1);
+        } else if (e.key === 'Escape' && state.readerMode) {
+          toggleReaderMode(false);
+        }
+      });
+
+      // Compare Original, Reader Mode & Sidebar
+      dom.compareBtn.addEventListener('click', function () {
+        state.compareOriginal = !state.compareOriginal;
+        updateCompareUI();
+        applyPreviewProcessing();
+      });
+
+      dom.readerModeBtn.addEventListener('click', function () { toggleReaderMode(); });
+      dom.exitReaderBtn.addEventListener('click', function () { toggleReaderMode(false); });
+      dom.sidebarToggleBtn.addEventListener('click', toggleSidebar);
+      dom.mobileSidebarBackdrop.addEventListener('click', toggleSidebar);
+
+      // Export & Cancel
+      dom.exportPdfBtn.addEventListener('click', exportCleanPdf);
+      dom.cancelExportBtn.addEventListener('click', function () {
+        state.cancelExport = true;
+      });
+
+      // Handle window resize
+      window.addEventListener('resize', function () {
+        initResponsiveSidebar();
+        if (state.fitMode) applyCanvasZoom();
+      });
+
+      // Initial Setup
+      initResponsiveSidebar();
+      syncThemeUI();
+    })();
+  </script>
+</body>
+</html>
